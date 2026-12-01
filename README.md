@@ -1,4 +1,4 @@
-# OrthoMarkerGroups2
+# OrthoMarkerGeneGroups2
 OMG2 website for cross species single cell cluster annotation.
 Features to be added
 
