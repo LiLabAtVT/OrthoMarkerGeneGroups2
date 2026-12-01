@@ -1,6 +1,5 @@
-# OrthoMarkerGeneGroups2
-OMG2 website for cross species single cell cluster annotation.
-Features to be added
+# OMG2 website for cross species single cell cluster annotation in plants.
+## Features to be added: 
 
 1. Convert the existing scripts into a Bioconductor package.
 2. Include a function (BLAST2OMG) to map genes from new species to the existing OMG lists.
