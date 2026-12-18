@@ -35,3 +35,22 @@ test_that("omg_list_species and helpers work", {
   expect_s3_class(omg_paper_15species(), "data.frame")
   expect_type(omg_cell_type_groups(), "list")
 })
+
+test_that("Populus example reproduces the saved cell type predictions", {
+  pop <- system.file("extdata", "populus_trichocarpa_markers.csv.gz", package = "omg")
+  expected <- read.csv(test_path("populus_expected_predictions.csv"),
+                       stringsAsFactors = FALSE)
+  res <- omg(pop, write_files = FALSE, verbose = FALSE)
+  got <- as.data.frame(res$predictions)[, names(expected)]
+  got <- got[order(got$query_cluster), ]
+  expected <- expected[order(expected$query_cluster), ]
+  rownames(got) <- rownames(expected) <- NULL
+  expect_equal(got$query_cluster, expected$query_cluster)
+  expect_equal(got$consolidated_cell_type, expected$consolidated_cell_type)
+  expect_equal(got$prediction_confidence, expected$prediction_confidence,
+               tolerance = 1e-6)
+  # the frequency list's tie order depends on the sort locale, so compare as sets
+  as_set <- function(x) lapply(strsplit(x, "; "), sort)
+  expect_equal(as_set(got$cell_type_prediction_frequency),
+               as_set(expected$cell_type_prediction_frequency))
+})
