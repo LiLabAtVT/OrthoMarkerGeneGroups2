@@ -19,11 +19,12 @@ Imports:
     tidyr,
     tibble,
     ggplot2,
+    gridExtra,
     reshape2,
     magrittr,
     stats,
     utils
 Suggests:
     testthat (>= 3.0.0)
-RoxygenNote: 7.3.3
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0

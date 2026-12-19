@@ -30,7 +30,7 @@ normalize_col <- function(df, target, aliases) {
 #' @param reference_filter Optional data frame with columns `species` and
 #'   `tissue` restricting the combined comparison to those combinations (e.g.
 #'   \code{omg_paper_15species()}). Default \code{NULL} uses every species/tissue
-#'   in the reference (excluding "Unknow"), so added species are included.
+#'   in the reference (excluding "Unknown"), so added species are included.
 #' @param outdir Output directory. Default \code{NULL} writes a timestamped
 #'   \code{output_YYYYMMDD_HHMMSS/} folder in the working directory.
 #' @param cell_type_groups Named list mapping reference cell types to broad
@@ -83,7 +83,7 @@ omg <- function(query,
   say("Built lookup:", nrow(Ortho), "gene-to-orthogroup mappings\n")
 
   ref_pairs <- MG_all %>%
-    dplyr::filter(tissue != "Unknow") %>%
+    dplyr::filter(!tissue %in% c("Unknown", "Unknow")) %>%
     dplyr::distinct(species, tissue)
   say("Found", nrow(ref_pairs), "reference species-tissue combinations\n")
 
@@ -209,12 +209,21 @@ omg <- function(query,
 
   # --- 4. Combined all-species comparison (dynamic; replaces hardcoded list) ---
   say("\n=== Running combined multi-species comparison ===\n")
-  query_multi <- MG_all %>% dplyr::filter(tissue != "Unknow")
+  query_multi <- MG_all %>% dplyr::filter(!tissue %in% c("Unknown", "Unknow"))
   if (!is.null(reference_filter)) {
     query_multi <- query_multi %>%
       dplyr::semi_join(reference_filter, by = c("species", "tissue"))
   }
-  query_multi$clusterName <- paste(query_multi$species, query_multi$tissue, query_multi$clusterName)
+  ref_labels <- query_multi %>%
+    dplyr::distinct(species, tissue, cell_type = clusterName) %>%
+    dplyr::mutate(reference_cell_types = ref_label(species, tissue, cell_type))
+  if (anyDuplicated(ref_labels$reference_cell_types))
+    ref_labels$reference_cell_types <- paste(ref_labels$species, ref_labels$tissue,
+                                             ref_labels$cell_type, sep = " | ")
+  query_multi <- query_multi %>%
+    dplyr::left_join(ref_labels, by = c("species", "tissue", "clusterName" = "cell_type")) %>%
+    dplyr::mutate(clusterName = reference_cell_types) %>%
+    dplyr::select(-reference_cell_types)
 
   query_multi_OMG <- merge(query_multi, Ortho, by.x = "gene", by.y = "MarkerGene", all.x = TRUE) %>%
     dplyr::filter(!is.na(Orthogroup)) %>%
@@ -230,6 +239,11 @@ omg <- function(query,
   colnames(frame_multi) <- c("reference_cell_types", "query_clusters",
                              "number_OMGs", "p_value", "negative_log10_p_value")
   frame_multi$significant <- ifelse(frame_multi$p_value < fdr, "Yes", "No")
+  frame_multi$reference_cell_types <- as.character(frame_multi$reference_cell_types)
+  frame_multi$query_clusters <- as.character(frame_multi$query_clusters)
+  frame_multi <- frame_multi %>%
+    dplyr::left_join(ref_labels, by = "reference_cell_types") %>%
+    dplyr::relocate(species, tissue, cell_type, .after = reference_cell_types)
 
   if (write_files) {
     utils::write.csv(frame_multi, file.path(outdir, "compare_15species_all.csv"),

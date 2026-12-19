@@ -17,6 +17,6 @@ utils::globalVariables(c(
   "cluster", "clusterName", "species", "tissue", "test", "FDR",
   "num_common_OMG", "reference_cluster", "query_cluster", "query_clusters",
   "reference_cell_types", "number_OMGs", "negative_log10_p_value",
-  "significant", "p_value", "ref_numOMG", "query_numOMG", "consolidated_cell_type",
+  "significant", "p_value", "cell_type", "ref", "score", "row", "txt", "dark", "ref_numOMG", "query_numOMG", "consolidated_cell_type",
   "value", "xmin", "xmax", "ymin", "ymax", "xn", "yn", "name"
 ))

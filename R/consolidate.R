@@ -46,7 +46,7 @@ omg_cell_type_groups <- function() {
     "Root cap"       = c("Root cap", "Columella root cap", "Lateral root cap",
                          "Lateral root cap like cell", "Root cap junction",
                          "Columella root cap cell",
-                         "RC_Col_QC", "Root broder"),
+                         "RC_Col_QC", "Root border"),
     "Root"           = c("Root pith", "Lateral root primordia"),
     "Meristematic"   = c("Meristematic cell", "Stem cell niche", "Initial cell",
                          "Initials", "Root initial cell",

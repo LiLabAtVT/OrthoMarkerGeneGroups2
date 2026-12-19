@@ -36,7 +36,7 @@ species) to annotate a species not in the bundled data.}
 \item{reference_filter}{Optional data frame with columns `species` and
 `tissue` restricting the combined comparison to those combinations (e.g.
 \code{omg_paper_15species()}). Default \code{NULL} uses every species/tissue
-in the reference (excluding "Unknow"), so added species are included.}
+in the reference (excluding "Unknown"), so added species are included.}
 
 \item{outdir}{Output directory. Default \code{NULL} writes a timestamped
 \code{output_YYYYMMDD_HHMMSS/} folder in the working directory.}

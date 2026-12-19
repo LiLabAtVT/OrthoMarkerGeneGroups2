@@ -13,5 +13,10 @@ Helper functions \code{\link{omg_list_species}} and
 \author{
 \strong{Maintainer}: Tran Chau \email{chauducanh@gmail.com}
 
+Authors:
+\itemize{
+  \item Tran Chau \email{chauducanh@gmail.com}
+}
+
 }
 \keyword{internal}
